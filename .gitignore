@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Raw zip archive (keep extracted small files or re-download)
+data/raw/*.zip
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
