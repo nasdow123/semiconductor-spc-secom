@@ -4,7 +4,7 @@ Statistical Process Control (SPC), Process Capability ($C_p / C_{pk}$), and Root
 
 ## Project Roadmap (8-Week Sprint: 2026-12-21 ~ 2027-02-14)
 - **Phase 1 (W1~W2):** Data Ingestion, Preprocessing, EDA & Outlier/Key Sensor Screening — *Completed*
-- **Phase 2 (W3~W4):** SPC Control Charts ($\bar{X}$-R, I-MR, Western Electric Rules) & Process Capability ($C_p, C_{pk}$)
+- **Phase 2 (W3~W4):** SPC Control Charts ($\bar{X}$-R, I-MR, Western Electric Rules) & Process Capability ($C_p, C_{pk}, P_{pk}$) — *Completed*
 - **Phase 3 (W5~W6):** Key Defect-Driving Sensor Isolation & Root-Cause Visualization
 - **Phase 4 (W7~W8):** Portfolio Documentation & Engineering Insights
 
@@ -25,6 +25,20 @@ Statistical Process Control (SPC), Process Capability ($C_p / C_{pk}$), and Root
 ![Top Defect-Associated Sensors & Outlier Rate](outputs/figures/03_top_defect_sensors_ranking.png)
 ![Top 6 Candidate Sensors Pass vs Fail](outputs/figures/04_top6_sensor_distributions.png)
 
+## Phase 2 Highlights (SPC Control Charts & Process Capability)
+Calibrated Pass-only Phase I baselines chronologically (`2008-07-19` ~ `2008-10-17`) across all **25 FDR-significant sensors**, evaluating **I-MR**, **$\bar{X}$-R (subgroup $n=5$, 313 lots)**, **Western Electric Rules (1–4)**, and **Process Capability ($C_p / C_{pk} / P_{pk}$)** under symmetric target spec limits ($\mu_{\text{pass}} \pm 4\hat{\sigma}_{\text{within}}$, baseline short-term $C_p = 1.33$).
+
+| Key Finding | Metric / Result |
+| :--- | :--- |
+| **Regime Instability Discovery** | **Wafers 1–450 (Lots 1–90):** Simultaneous upper excursion & dispersion spike on `sensor_059` and `sensor_103`, concentrating most High-Fail Lots ($\ge 2$ fails/lot), followed by post-Lot-90 stabilization |
+| **`sensor_059` I-MR & WE Rule 1** | $>3\sigma$ OOC rate jumps **8.34% (Pass) → 20.19% (Fail)** (2.4x, 143 OOC wafers); OOS rate **4.78% → 13.46%** (2.8x) |
+| **`sensor_103` WE Rules (1–4)** | **54.81%** of Fail wafers trigger $\ge 1$ Western Electric SPC alarm vs **31.37%** Pass (**1.75x lift**) |
+| **Capability Collapse ($C_p$ vs $P_{pk}$)** | Short-term $C_p = 1.33$ vs long-term $P_{pk}$ collapse: `sensor_059` **0.74 → 0.46**, `sensor_103` **0.87 → 0.57**, `sensor_510` **0.85 → 0.43** (-49%) — quantifying severe lot-to-lot drift ($\sigma_{\text{overall}} \gg \sigma_{\text{within}}$) |
+
+![I-MR Control Chart sensor_059](outputs/figures/05_imr_control_chart_sensor059.png)
+![X-bar and R Control Charts](outputs/figures/06_xbar_r_chart_top_sensors.png)
+![Ppk Degradation and WE Rule 1 Summary](outputs/figures/07_cpk_and_we_rules_summary.png)
+
 ## Project Structure
 ```text
 semiconductor-spc-secom/
@@ -33,7 +47,8 @@ semiconductor-spc-secom/
 │   └── processed/        # Cleaned dataset, sensor summary & top-20 screening tables
 ├── src/
 │   ├── 01_eda.py                     # Phase 1-1: EDA & preprocessing pipeline
-│   └── 02_outlier_and_screening.py   # Phase 1-2: IQR outlier excursion & FDR sensor screening
+│   ├── 02_outlier_and_screening.py   # Phase 1-2: IQR outlier excursion & FDR sensor screening
+│   └── 03_spc_control_charts.py      # Phase 2: I-MR, X-bar/R, Western Electric rules & Cp/Cpk/Ppk
 ├── outputs/
 │   └── figures/          # Generated EDA & SPC charts
 ├── requirements.txt
@@ -47,4 +62,5 @@ python -m venv .venv
 pip install -r requirements.txt
 python src/01_eda.py
 python src/02_outlier_and_screening.py
+python src/03_spc_control_charts.py
 ```
